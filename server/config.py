@@ -21,7 +21,7 @@ MODEL_TAG  = MODELS[MODEL_CHOICE]["tag"]
 
 LLAMA_DIR  = "/content/llama.cpp"
 DRIVE_ROOT = "/content/drive/MyDrive/hounded-ai"
-WORK_DIR   = f"{DRIVE_ROOT}/work"
+WORK_DIR   = "/content/work"
 CACHE_DIR  = f"{DRIVE_ROOT}/models"
 LOG_DIR    = "/content/hounded-logs"
 
