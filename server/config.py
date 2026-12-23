@@ -20,10 +20,17 @@ MODEL_REPO = MODELS[MODEL_CHOICE]["repo"]
 MODEL_TAG  = MODELS[MODEL_CHOICE]["tag"]
 
 LLAMA_DIR  = "/content/llama.cpp"
-DRIVE_ROOT = "/content/drive/MyDrive/hounded-ai"
 WORK_DIR   = "/content/work"
-CACHE_DIR  = f"{DRIVE_ROOT}/models"
-LOG_DIR    = "/content/hounded-logs"
+
+# Use Drive cache only if Drive is already mounted (from notebook cell).
+# Never call drive.mount() from inside a !python subprocess — crashes IPython.
+DRIVE_ROOT = "/content/drive/MyDrive/hounded-ai"
+if os.path.isdir("/content/drive/MyDrive"):
+    CACHE_DIR = f"{DRIVE_ROOT}/models"
+else:
+    CACHE_DIR = "/content/models"
+
+LOG_DIR = "/content/hounded-logs"
 
 API_KEY = os.environ.get("HOUND_API_KEY", "hounded-ai")
 
