@@ -15,10 +15,8 @@ def sh(cmd):
 
 def main():
     print(f"[*] model: {C.MODEL_CHOICE} ({C.MODEL_REPO})")
+    print(f"[*] cache dir: {C.CACHE_DIR}")
 
-    if not os.path.isdir("/content/drive/MyDrive"):
-        from google.colab import drive
-        drive.mount("/content/drive")
     for d in (C.WORK_DIR, C.CACHE_DIR, C.LOG_DIR):
         os.makedirs(d, exist_ok=True)
 
@@ -40,7 +38,12 @@ def main():
         return
 
     print(f"[+] downloading {C.MODEL_REPO}")
-    sh("pip install -q huggingface_hub")
+    sh("pip install -q huggingface_hub gguf sentencepiece protobuf")
+    sh(f"if [ -f {C.LLAMA_DIR}/requirements/requirements-convert_hf_to_gguf.txt ]; then "
+       f"pip install -q -r {C.LLAMA_DIR}/requirements/requirements-convert_hf_to_gguf.txt; "
+       f"elif [ -f {C.LLAMA_DIR}/requirements.txt ]; then "
+       f"pip install -q -r {C.LLAMA_DIR}/requirements.txt; fi")
+
     sh(f"python -c \"from huggingface_hub import snapshot_download; "
        f"snapshot_download('{C.MODEL_REPO}', local_dir='{C.WORK_DIR}/model')\"")
 
@@ -48,7 +51,7 @@ def main():
     f16 = f"{C.WORK_DIR}/model-f16.gguf"
     sh(f"python {C.LLAMA_DIR}/convert_hf_to_gguf.py {C.WORK_DIR}/model --outfile {f16}")
 
-    print(f"[+] quantizing → {quant_path}")
+    print(f"[+] quantizing -> {quant_path}")
     sh(f"{C.LLAMA_DIR}/build/bin/llama-quantize {f16} {quant_path} Q4_K_M")
 
     shutil.rmtree(f"{C.WORK_DIR}/model", ignore_errors=True)
